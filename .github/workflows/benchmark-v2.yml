@@ -4,9 +4,6 @@
 name: v2 benchmark
 on:
   workflow_dispatch:
-  push:
-    branches: [test/pytest-ci]
-    paths: [.github/workflows/benchmark-v2.yml]
 permissions:
   contents: read
 jobs:
@@ -27,9 +24,9 @@ jobs:
           cache-dependency-path: pipeline/requirements.txt
       - run: pip install -r pipeline/requirements.txt
       - run: awk -v s=${{ matrix.shard }} 'NR==1 || (NR-2)%20==s' pipeline/targets_training_v2.csv > shard.csv
-      - run: python -u pipeline/run_batch.py --targets shard.csv
-      # Resume-safe: this pass only retries stars whose download failed.
-      - run: python -u pipeline/run_batch.py --targets shard.csv
+      # Resume-safe: each pass only does stars still missing. The time limit is
+      # needed because an archive download can hang forever without an error.
+      - run: for i in 1 2 3; do timeout 90m python -u pipeline/run_batch.py --targets shard.csv || true; done
       - uses: actions/upload-artifact@v4
         with:
           name: features-${{ matrix.shard }}
