@@ -1,0 +1,167 @@
+{
+  "engine": "xgboost",
+  "features": [
+    "period_d",
+    "duration_hr",
+    "depth_ppm",
+    "snr_bls",
+    "sde",
+    "noise_ppm",
+    "odd_even_diff",
+    "secondary_ratio",
+    "v_metric",
+    "symmetry",
+    "duty_cycle",
+    "n_transits",
+    "n_points_in_transit"
+  ],
+  "dropped_features": [],
+  "medians": [
+    7.871236,
+    2.4,
+    236.8,
+    22.47,
+    15.175,
+    314.95,
+    0.15085,
+    0.01325,
+    1.1175,
+    0.0731,
+    0.016095,
+    80.5,
+    480.5
+  ],
+  "n_candidates_unlabeled": 0,
+  "scale_pos_weight": 0.958,
+  "threshold": 0.4444,
+  "splits": {
+    "train": {
+      "n": 280,
+      "n_planets": 143,
+      "auc_pr": 0.9089,
+      "roc_auc": 0.9081,
+      "brier_calibrated": 0.1166,
+      "ece_calibrated": 0.0612,
+      "confusion_at_threshold": {
+        "tp": 132,
+        "fp": 36,
+        "fn": 11,
+        "tn": 101,
+        "precision": 0.7857,
+        "recall": 0.9231,
+        "f1": 0.8489
+      }
+    },
+    "val": {
+      "n": 60,
+      "n_planets": 25,
+      "auc_pr": 0.7319,
+      "roc_auc": 0.844,
+      "brier_calibrated": 0.1485,
+      "ece_calibrated": 0.0432,
+      "confusion_at_threshold": {
+        "tp": 23,
+        "fp": 11,
+        "fn": 2,
+        "tn": 24,
+        "precision": 0.6765,
+        "recall": 0.92,
+        "f1": 0.7797
+      },
+      "reliability": [
+        {
+          "bin": "0.0-0.1",
+          "n": 23,
+          "mean_predicted": 0.0543,
+          "fraction_actual": 0.087
+        },
+        {
+          "bin": "0.1-0.2",
+          "n": 0,
+          "mean_predicted": null,
+          "fraction_actual": null
+        },
+        {
+          "bin": "0.2-0.3",
+          "n": 3,
+          "mean_predicted": 0.25,
+          "fraction_actual": 0.0
+        },
+        {
+          "bin": "0.3-0.4",
+          "n": 0,
+          "mean_predicted": null,
+          "fraction_actual": null
+        },
+        {
+          "bin": "0.4-0.5",
+          "n": 12,
+          "mean_predicted": 0.4583,
+          "fraction_actual": 0.5
+        },
+        {
+          "bin": "0.5-0.6",
+          "n": 0,
+          "mean_predicted": null,
+          "fraction_actual": null
+        },
+        {
+          "bin": "0.6-0.7",
+          "n": 3,
+          "mean_predicted": 0.6515,
+          "fraction_actual": 0.6667
+        },
+        {
+          "bin": "0.7-0.8",
+          "n": 0,
+          "mean_predicted": null,
+          "fraction_actual": null
+        },
+        {
+          "bin": "0.8-0.9",
+          "n": 19,
+          "mean_predicted": 0.8182,
+          "fraction_actual": 0.7895
+        },
+        {
+          "bin": "0.9-1.0",
+          "n": 0,
+          "mean_predicted": null,
+          "fraction_actual": null
+        }
+      ]
+    },
+    "test": {
+      "n": 60,
+      "n_planets": 32,
+      "auc_pr": 0.8748,
+      "roc_auc": 0.8103,
+      "brier_calibrated": 0.1893,
+      "ece_calibrated": 0.1079,
+      "confusion_at_threshold": {
+        "tp": 28,
+        "fp": 13,
+        "fn": 4,
+        "tn": 15,
+        "precision": 0.6829,
+        "recall": 0.875,
+        "f1": 0.7671
+      }
+    }
+  },
+  "feature_importance": {
+    "depth_ppm": 0.1674,
+    "period_d": 0.1512,
+    "sde": 0.1219,
+    "duty_cycle": 0.099,
+    "snr_bls": 0.0917,
+    "n_transits": 0.0854,
+    "n_points_in_transit": 0.0595,
+    "symmetry": 0.0493,
+    "secondary_ratio": 0.0473,
+    "v_metric": 0.04,
+    "odd_even_diff": 0.0398,
+    "duration_hr": 0.0256,
+    "noise_ppm": 0.0218
+  }
+}

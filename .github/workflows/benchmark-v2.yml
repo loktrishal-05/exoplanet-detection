@@ -1,0 +1,57 @@
+# v2 SNR-stratified benchmark on real Kepler data (400 stars, 20 shards).
+# Start it with: gh workflow run benchmark-v2.yml
+# Results land in the "v2-benchmark" artifact; the shipped model is never touched.
+name: v2 benchmark
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  features:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - run: pip install -r pipeline/requirements.txt
+      - run: awk -v s=${{ matrix.shard }} 'NR==1 || (NR-2)%20==s' pipeline/targets_training_v2.csv > shard.csv
+      # Resume-safe: each pass only does stars still missing. The time limit is
+      # needed because an archive download can hang forever without an error.
+      - run: for i in 1 2 3; do timeout 90m python -u pipeline/run_batch.py --targets shard.csv || true; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: features-${{ matrix.shard }}
+          path: data/features/*_features.json
+  report:
+    needs: features
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r pipeline/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: features-*
+          path: data/features
+          merge-multiple: true
+      - run: python pipeline/export.py --labels pipeline/labels.csv
+      - run: python models/xgboost_model.py --out models/saved_v2
+      - run: python models/xgboost_model.py --out models/saved_v2_ablation --drop depth_ppm,snr_bls
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-benchmark
+          path: |
+            data/features/dataset_tabular.csv
+            models/saved_v2/eval_report.json
+            models/saved_v2_ablation/eval_report.json

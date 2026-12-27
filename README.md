@@ -170,7 +170,21 @@ Model on disk: XGBoost trained on the v1 sample (400 stars, 279 / 60 / 61 train 
 |---|---|---|
 | v1 high-SNR sample | 1.000 | Too easy; loud signals only |
 | Ablation: no `depth_ppm` / `snr_bls` | 0.913 | Physics features alone (secondary ratio, V-metric, noise, SDE) still classify |
-| **v2 SNR-stratified (200/class, 40 per SNR quintile)** | **pending** | The honest benchmark; run `pipeline/run_batch.py --targets pipeline/targets_training_v2.csv`, then retrain |
+| **v2 SNR-stratified (200/class, 40 per SNR quintile)** | **0.875** | The honest benchmark: ROC-AUC 0.810, ECE 0.108, precision 0.683, recall 0.875 at the threshold chosen on validation |
+| v2 ablation: no `depth_ppm` / `snr_bls` | 0.842 | ROC-AUC 0.821, ECE 0.101 |
+
+v2 used all 400 stars (280 train / 60 val / 60 test, split by star). With 60 test stars, 32 of them planets, always guessing "planet" would score an AUC-PR of 0.533, and small differences between rows are not meaningful. Validation AUC-PR was lower: 0.732 (25 planets of 60). Full reports: `models/saved_v2/` and `models/saved_v2_ablation/`. **The shipped model is still the v1 one.**
+
+To reproduce v2, start with an empty `data/features/` (the export step picks up every star it finds there):
+
+```bash
+python -u pipeline/run_batch.py --targets pipeline/targets_training_v2.csv
+python pipeline/export.py --labels pipeline/labels.csv
+python models/xgboost_model.py --out models/saved_v2
+python models/xgboost_model.py --out models/saved_v2_ablation --drop depth_ppm,snr_bls
+```
+
+Or on GitHub Actions: `gh workflow run benchmark-v2.yml`.
 
 Top feature importances: `depth_ppm` 0.51 · `snr_bls` 0.19 · `noise_ppm` 0.14 · `sde` 0.05 · `symmetry` 0.02 · `odd_even_diff` 0.02.
 
@@ -238,7 +252,7 @@ Large data (`data/`, `*.npy`, `*.npz`, `*.fits`, logs, pickles) is git-ignored a
 | XGBoost + isotonic calibration + SHAP | ✅ trained (v1 sample) |
 | FastAPI backend | ✅ working locally |
 | ONNX export + in-browser classifier on Netlify | ✅ live |
-| v2 SNR-stratified benchmark | ⏳ pending run |
+| v2 SNR-stratified benchmark | ✅ measured (test AUC-PR 0.875); shipped model is still v1 |
 | 1D-CNN (global + local), FP-specialist, meta-learner, novelty autoencoder | 🗺️ planned — shown in the dashboard as design, **not trained yet** |
 | React frontend wired to the API | 🗺️ planned |
 | Persisted job store (DB) and Docker image for the API | 🗺️ planned |
